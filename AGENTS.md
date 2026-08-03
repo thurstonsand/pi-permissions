@@ -25,3 +25,13 @@ This is human developer-focused tooling, meant to assist a developer in their ag
 ## Code style
 
 - See @DEV.md
+
+## One-time handoff: recheck downgrade pins on the work machine
+
+Run this only from Thurston's work machine, against its constrained npm mirror. Leave this section in place on any other machine or if the checks cannot finish.
+
+1. On a clean `downgrade` checkout, run `git fetch origin main downgrade` and `git merge --ff-only origin/downgrade`. Record `git rev-parse origin/downgrade` for the push lease. Read `PINS.md`, `git show origin/main:package.json`, and `git show origin/main:package-lock.json` for the resolutions the pins replace.
+2. Check `minimatch@11.0.9` and the Dec 4 rechecks: `web-tree-sitter`, `brace-expansion`, and `node-addon-api`. For each, query every exact version that `origin/main` currently resolves with `npm view "$pkg@$version" version --registry "$mirror" --prefer-online`. Use the work machine's actual mirror as `mirror`, not public npm. Confirm the mirror serves each tarball with `npm cache add "$pkg@$version" --registry "$mirror" --cache "$fresh_cache" --prefer-online`, using a new temporary cache. An auth or connection error is a blocker, not evidence the version is absent.
+3. For each package whose unpinned resolutions are all available, restore its direct range from `origin/main` where applicable and remove its override where present (for `minimatch`, restore both the direct range and the absence of the `$minimatch` override). Keep the other pins. Rebuild from `git show origin/main:package-lock.json > package-lock.json`, then run `npm install --package-lock-only --ignore-scripts`, `npm dedupe --package-lock-only`, and `npm ci` against the same mirror. Run `npm ls --all` and `npm ls web-tree-sitter brace-expansion node-addon-api minimatch --all`: each retained pin must be the only version of that package; every version of an unpinned package in the tree must be available from the mirror.
+4. Update `PINS.md`: remove released pins and their explanations, refresh the main resolutions, and set the next recheck two months out for pins the mirror still needs. If none remain, record that the branch no longer needs pins. Stage the pin changes, run `mise run check`, and verify the lockfile stays unchanged during the check.
+5. Once the recheck and verification are complete, delete this entire handoff section from `AGENTS.md`, stage its removal, and amend the single downgrade commit with the verified pin changes. Push only `downgrade` with `git push --force-with-lease=refs/heads/downgrade:<recorded-tip> origin downgrade`, substituting the SHA from step 1. Verify the remote tip has the expected pin state and no handoff section.
