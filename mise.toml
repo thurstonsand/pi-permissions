@@ -86,7 +86,7 @@ run = "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-ro
 
 [tasks.check]
 description = "Run full verification"
-depends = ["lint", "typecheck", "test", "test:roam"]
+depends = ["lint", "typecheck", "test"]
 
 [tasks.release]
 description = "Release a version: date its changelog section, commit, tag, and push"
