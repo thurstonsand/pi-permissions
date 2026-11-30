@@ -1,5 +1,3 @@
-<!-- markdownlint-disable MD024 -->
-
 # Release notes
 
 ## [Unreleased]
