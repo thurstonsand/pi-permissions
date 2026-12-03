@@ -2,14 +2,16 @@
 
 ## [Unreleased]
 
+Verified against Pi 1.8.0. Permission requests now work in RPC hosts such as T3 Code. Breaking: the prompt's Edit choice and the `editLabel` request option are gone, and Pi 1.8.0 is now the minimum.
+
 ### Added
 
-- Permission requests work in RPC mode (`pi --mode rpc`), such as Pi inside T3 Code, instead of always being blocked. The host shows a select dialog with the request's header, description, and the tool call in a code block, offering approve, approve and don't ask again this session, and reject. An answer you type yourself rejects the call and tells the agent why. Notes on approvals and highlights stay TUI-only. The `permissions:<active>/<total>` status stays a TUI footer item, since RPC hosts cannot hide it.
+- Permission requests work in RPC mode (`pi --mode rpc`), such as Pi inside T3 Code, instead of always being blocked. The host shows a select dialog with the request's header, description, and the tool call in a code block, offering approve, approve and don't ask again this session, and reject. Rejecting aborts the turn; an answer you type yourself instead rejects the call, tells the agent why, and lets the turn continue. Notes on approvals and highlights stay TUI-only, and the `permissions:<active>/<total>` status appears only in the TUI footer, since RPC hosts cannot hide it.
 
 ### Changed
 
+- Requires Pi 1.8.0 or later, for the terminal key decoder approver notes now use. The peer dependency range stays `*`, so npm does not enforce this; update Pi first.
 - The permission prompt's header reads "Authorization required: <name>", without the leading `!`.
-- Requires Pi 1.8.0 or later for Pi's terminal key decoder.
 
 ### Fixed
 
