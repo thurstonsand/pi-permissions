@@ -60,13 +60,16 @@ describe("DraftInput cursor placement from a click", () => {
       ...(prefix ? { firstPrefix: prefix } : {}),
     });
 
-  it("maps a click on a wrapped row past whitespace the wrap swallowed", () => {
+  it("inserts xterm and Kitty keystrokes where a click lands on a wrapped row", () => {
     const input = draft("abc    def");
     expect(render(input, 5)).toEqual(["abc", "def "]);
 
     input.placeCursor(5, 1, 0);
+    input.handleInput("\x1b[27;2;69~"); // xterm modifyOtherKeys: Shift+E
+    input.handleInput("\x1b[97u"); // Kitty CSI-u: a
 
-    expect(input.cursor).toBe(7); // the "d", not the run of spaces before it
+    expect(input.text).toBe("abc    Eadef");
+    expect(input.cursor).toBe(9);
   });
 
   it("walks continuation rows without drifting", () => {

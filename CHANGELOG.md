@@ -9,6 +9,11 @@
 ### Changed
 
 - The permission prompt's header reads "Authorization required: <name>", without the leading `!`.
+- Requires Pi 1.8.0 or later for Pi's terminal key decoder.
+
+### Fixed
+
+- Approver notes accept printable keystrokes sent with the Kitty keyboard protocol or xterm `modifyOtherKeys`.
 
 ### Removed
 

@@ -4,6 +4,8 @@
 
 ## Install
 
+Requires Pi 1.8.0 or later.
+
 ```bash
 pi install npm:@thurstonsand/pi-permissions
 ```

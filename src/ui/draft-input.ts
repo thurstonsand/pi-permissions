@@ -1,5 +1,11 @@
 import type { Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
-import { CURSOR_MARKER, getKeybindings, matchesKey, visibleWidth } from "@earendil-works/pi-tui";
+import {
+  CURSOR_MARKER,
+  decodePrintableKey,
+  getKeybindings,
+  matchesKey,
+  visibleWidth,
+} from "@earendil-works/pi-tui";
 
 type WrappedLine = {
   text: string;
@@ -93,7 +99,7 @@ export class DraftInput {
     if (this.deleteBackward(data)) return;
     if (this.deleteForward(data)) return;
 
-    const text = sanitizeDraftInput(data);
+    const text = decodePrintableKey(data) ?? sanitizeDraftInput(data);
     if (!text || hasControlCharacters(text)) return;
 
     this.text = this.text.slice(0, this.cursor) + text + this.text.slice(this.cursor);
