@@ -58,8 +58,18 @@
       "groupSlug": "hk"
     },
     {
-      "description": "Pi always takes its latest release; the extension is verified against the Pi it runs on, so it skips the release-age gate.",
-      "matchPackageNames": ["@earendil-works/**"],
+      "description": "Match the release-age exemptions in .npmrc for harnesses and Thurston's first-party packages.",
+      "matchPackageNames": [
+        "@earendil-works/**",
+        "@anthropic-ai/claude-code*",
+        "@anthropic-ai/claude-agent-sdk*",
+        "@openai/codex*",
+        "@thurstonsand/**",
+        "pi-sessions",
+        "doppelclaude",
+        "http-doppelclaude",
+        "pi-doppelclaude"
+      ],
       "minimumReleaseAge": null
     },
     {
