@@ -51,10 +51,13 @@ run = "node scripts/check-changelog.mjs"
 # can no longer resolve (ERESOLVE) still passes CI. Re-resolving here downloads only the metadata of
 # specs that changed. It must run on mise's npm: another npm version rewrites the lockfile.
 [tasks."lint:lockfile"]
-description = "Check that package-lock.json still resolves from package.json, unchanged"
+description = "Check that package-lock.json still resolves from package.json, unchanged, from the public registry"
 run = [
     "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "git diff --exit-code package-lock.json",
+    # A mirror, such as the work machine's Artifactory, writes its own host into every `resolved` URL it
+    # serves. Those land in a public repo, and CI cannot fetch them, so only the public registry may appear.
+    """node -e 'const p=require("./package-lock.json").packages; const bad=Object.entries(p).filter(([,v])=>v.resolved&&!v.resolved.startsWith("https://registry.npmjs.org/")).map(([k,v])=>k+" "+v.resolved); if(bad.length){console.error("package-lock.json resolves outside registry.npmjs.org:\\n"+bad.join("\\n"));process.exit(1)}'""",
 ]
 
 [tasks."lint:actions"]

@@ -77,14 +77,24 @@ cp /tmp/package.json.pinned package.json
 npm install --package-lock-only --ignore-scripts
 ```
 
-Done when the lockfile is regenerated and `git diff "$TARGET" -- package-lock.json` changes only pinned packages and their own dependencies.
+Run this against the mirror and npm writes the mirror's host into every `resolved` URL it fetched. The repo is public, so those entries must never be pushed, and CI could not fetch them anyway. Point them back at the public registry; the integrity hashes are the same, and installs still route through whatever registry is configured:
+
+```sh
+node -e 'const f="package-lock.json",fs=require("fs"),l=JSON.parse(fs.readFileSync(f)),m=process.argv[1].replace(/\/?$/,"/");for(const v of Object.values(l.packages))if(v.resolved?.startsWith(m))v.resolved="https://registry.npmjs.org/"+v.resolved.slice(m.length);fs.writeFileSync(f,JSON.stringify(l,null,2)+"\n")' "$(npm config get registry)"
+```
+
+`mise run lint:lockfile` fails on any `resolved` URL outside `registry.npmjs.org`.
+
+Done when the lockfile is regenerated and `git diff "$TARGET" -- package-lock.json` changes only pinned packages and their own dependencies, with every `resolved` URL on `registry.npmjs.org`.
 
 ### 4. Confirm every pin
 
 ```sh
-npm ci
+npm ci --omit=dev
 npm ls <pkg> --all
 ```
+
+Pi installs the branch without dev dependencies, so the pins cover runtime dependencies only; a full `npm ci` fails on dev tooling the mirror lags on, which is not a pin's job.
 
 Run `npm ls` for every `PINS.md` row. Each must show only the pinned version — `overridden` and `deduped` are fine, any other version anywhere in the tree is not. If a lockfile-only pin keeps a nested copy, the lockfile cannot hold it; move it to an override or an exact range and repeat from step 3.
 
