@@ -16,8 +16,7 @@ export type PermissionHandler = (
 ) => PermissionDecision | Promise<PermissionDecision | undefined> | undefined;
 
 export type PermissionDecision =
-  | { decision: "block"; reason: string }
-  | { decision: "request"; prompt?: PermissionRequestPrompt };
+  { decision: "block"; reason: string } | { decision: "request"; prompt?: PermissionRequestPrompt };
 
 export interface PermissionRequestLabels {
   approveLabel?: string;

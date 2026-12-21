@@ -3,8 +3,7 @@ import type { RuntimePermissionHook } from "./enablement.js";
 import type { PermissionInput, PermissionToolInput } from "./tool-input.js";
 
 export type TerminalPermissionDecision =
-  | { decision: "block"; reason: string }
-  | { decision: "request"; prompt?: PermissionRequestPrompt };
+  { decision: "block"; reason: string } | { decision: "request"; prompt?: PermissionRequestPrompt };
 
 export interface PermissionEvaluation {
   hook: RuntimePermissionHook;

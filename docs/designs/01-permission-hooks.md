@@ -150,8 +150,7 @@ Permission handlers return:
 
 ```ts
 type PermissionDecision =
-  | { decision: "block"; reason: string }
-  | { decision: "request"; prompt?: PermissionRequestPrompt };
+  { decision: "block"; reason: string } | { decision: "request"; prompt?: PermissionRequestPrompt };
 ```
 
 Handlers return `undefined` when they do not make a terminal decision.
@@ -242,8 +241,7 @@ Internally the prompt result can use:
 
 ```ts
 type PermissionGateResult =
-  | { kind: "allow"; note?: string }
-  | { kind: "reject"; abort: boolean; note?: string };
+  { kind: "allow"; note?: string } | { kind: "reject"; abort: boolean; note?: string };
 ```
 
 ### 12. Author and Approver terminology

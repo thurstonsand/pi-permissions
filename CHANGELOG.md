@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the runtime lockfile to `minimatch` 11.0.18 for permission package matching and `web-tree-sitter` 0.27.3 for Bash parsing.
+
 ## [0.13.0] - 2026-12-03
 
 Verified against Pi 1.8.0. Permission requests now work in RPC hosts such as T3 Code. Breaking: the prompt's Edit choice and the `editLabel` request option are gone, and Pi 1.8.0 is now the minimum.

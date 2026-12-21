@@ -41,10 +41,7 @@ interface PermissionRequestPrompt {
 }
 
 type PermissionHighlight =
-  | string
-  | RegExp
-  | readonly (string | RegExp)[]
-  | ((detail: string) => readonly HighlightSpan[]);
+  string | RegExp | readonly (string | RegExp)[] | ((detail: string) => readonly HighlightSpan[]);
 
 /** Half-open [start, end) offsets into the tool detail string. */
 interface HighlightSpan {
