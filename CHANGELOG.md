@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-22
+
 ### Added
 
 - Pi Roam can run existing permission hooks. Install the plugin separately in Roam to review highlighted tool calls and reply with a note from the transcript or Inbox.

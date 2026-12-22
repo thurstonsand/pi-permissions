@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "thurstonsand.permissions",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "title": "Pi Permissions",
   "description": "Apply Pi permission hooks to tool calls and ask for approval in the session or Inbox.",
   "icon": "lock"
