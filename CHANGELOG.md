@@ -8,7 +8,7 @@
 
 ### Changed
 
-- Updated the runtime lockfile to `minimatch` 11.0.18 for permission package matching and `web-tree-sitter` 0.27.3 for Bash parsing.
+- Updated the runtime lockfile to `minimatch` 11.0.19 for permission package matching and `web-tree-sitter` 0.27.3 for Bash parsing.
 
 ## [0.13.0] - 2026-12-03
 

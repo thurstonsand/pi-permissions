@@ -35,7 +35,7 @@ pi-roam plugin install "$PWD"
 
 Roam links the folder, so keep it and its dependencies in place. For a managed install, put the checkout with dependencies under `~/.config/pi/plugins/` and run `pi-roam apply`, or list the checkout in `plugins.sources` in the device policy's `pi.json` before starting Roam.
 
-Once a published release includes the plugin and Roam supports its dependencies from npm, the intended install is `pi-roam plugin install npm:@thurstonsand/pi-permissions`. Use the folder install for now. I tested it on Roam nightly `202612211633`.
+The folder install works with Pi Roam 1.11.0. Roam 1.11.0 can install npm plugin sources and their dependencies, but the published Pi Permissions package does not include the Roam plugin yet. Use the folder install for now.
 
 The worker reads the server user's existing Pi permissions and installed Pi packages. On **This device**, it also loads project permissions and project packages for the session's working folder if Pi has a saved trust decision allowing it. Use `/trust` in the Pi CLI in that folder if needed. Start a new session after changing permissions or trust.
 
