@@ -34,6 +34,15 @@ pi-roam plugin install npm:@thurstonsand/pi-permissions
 
 Use 0.14.1 or later. Roam checks npm for updates daily and offers them on its Plugins page, or run `pi-roam plugin update`. To install it without the command, list `npm:@thurstonsand/pi-permissions` in `plugins.sources` in the server's `pi.json`.
 
+If you installed Roam with the pi.dev installer, both ways fail with "npm isn't available to this Pi", because those builds include no npm. Install the package with your own npm, then give Roam its folder:
+
+```bash
+npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-permissions
+pi-roam plugin install ~/.pi/roam-plugins/node_modules/@thurstonsand/pi-permissions
+```
+
+Keep the folder in place. To update, run `npm install --prefix ~/.pi/roam-plugins @thurstonsand/pi-permissions@latest`, then restart Roam with `pi-roam restart`.
+
 For local development, run `npm ci` in a checkout and install the folder with `pi-roam plugin install "$PWD"`. Keep the folder in place, and run `pi-roam apply` after editing it.
 
 The worker reads the server user's existing Pi permissions and installed Pi packages. On **This device**, it also loads project permissions and project packages for the session's working folder if Pi has a saved trust decision allowing it. Use `/trust` in the Pi CLI in that folder if needed. Start a new session after changing permissions or trust.
