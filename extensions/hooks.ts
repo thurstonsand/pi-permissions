@@ -4,37 +4,30 @@ import type {
   ToolCallEvent,
 } from "@earendil-works/pi-coding-agent";
 import {
-  getEnabledPermissionHooks,
   isPermissionHookEnabled,
   type RuntimePermissionHook,
   setPermissionHookEnabled,
 } from "../src/enablement.js";
-import { evaluatePermissionHooks, type PermissionHookFailure } from "../src/evaluator.js";
+import type { PermissionHookFailure } from "../src/evaluator.js";
 import type { PendingApprovalNotes } from "../src/pending-approvals.js";
 import {
-  formatAgentFacingBlockReason,
   formatAgentFacingNoUiReason,
   formatAgentFacingRejectionReason,
   formatAgentFacingToolResultNote,
   formatHumanFacingApprovalNotification,
   formatHumanFacingPendingRequestMessage,
-  formatHumanFacingPermissionPrompt,
   formatHumanFacingRejectionNotification,
   formatHumanFacingSessionDisableNotification,
-  type PermissionPromptInput,
 } from "../src/presentation.js";
+import { checkPermission, loadRuntimeHooks } from "../src/runtime.js";
 import { restorePermissionsState } from "../src/state.js";
 import { permissionToolInputFromToolCall } from "../src/tool-input.js";
 import { showDialogGate } from "../src/ui/dialog-prompt.js";
 import { waitForOverlaysToClear } from "../src/ui/overlay-gate.js";
 import { PendingRequests } from "../src/ui/pending-request.js";
-import {
-  type PermissionGateResult,
-  type PermissionPromptView,
-  showPermissionGate,
-} from "../src/ui/permission-prompt.js";
+import { type PermissionGateResult, showPermissionGate } from "../src/ui/permission-prompt.js";
 import { syncPermissionsStatus } from "../src/ui/status.js";
-import { loadRuntimeHooks, notifyLoadProblems, type PermissionsRuntimeState } from "./runtime.js";
+import { notifyLoadProblems, type PermissionsRuntimeState } from "./runtime.js";
 import { commitEnablement } from "./shared/toggle.js";
 
 export function registerPermissionHooks(
@@ -49,7 +42,7 @@ export function registerPermissionHooks(
   async function restoreSession(ctx: ExtensionContext): Promise<void> {
     pendingApprovalNotes.discardOutstandingNotes();
     notifiedHookFailures.clear();
-    const loaded = await loadRuntimeHooks(ctx);
+    const loaded = await loadRuntimeHooks(ctx.cwd, ctx.isProjectTrusted());
     state.hooks = loaded.hooks;
     state.enablement = restorePermissionsState(ctx);
     syncPermissionsStatus(ctx, state.hooks, state.enablement);
@@ -62,18 +55,12 @@ export function registerPermissionHooks(
   pi.on("turn_end", () => pendingApprovalNotes.discardOutstandingNotes());
 
   pi.on("tool_result", async (event) => {
-    const notes = pendingApprovalNotes.consumeForToolResult(event.toolCallId);
+    const notes = pendingApprovalNotes.route(
+      event.toolCallId,
+      event.toolName,
+      event.parentToolCallId,
+    );
     if (notes.length === 0) return undefined;
-
-    // A nested call's result only reaches the tool that made it (e.g. a codemode
-    // script), never the model, so the note rides up to the calling tool's result.
-    if (event.parentToolCallId) {
-      pendingApprovalNotes.rememberForToolResult(
-        event.parentToolCallId,
-        ...notes.map((note) => ({ kind: "nested" as const, toolName: event.toolName, note })),
-      );
-      return undefined;
-    }
 
     return {
       content: [
@@ -92,56 +79,26 @@ export function registerPermissionHooks(
   });
 
   pi.on("tool_call", async (event, ctx) => {
-    const evaluationResult = await evaluatePermissionHooks(
-      getEnabledPermissionHooks(state.hooks, state.enablement),
-      {
-        cwd: ctx.cwd,
-        tool: permissionToolInputFromToolCall(
-          event,
-          ctx.cwd,
-          pi.getAllTools().find((tool) => tool.name === event.toolName)?.annotations,
-        ),
-      },
-    );
-    notifyHookFailures(ctx, evaluationResult.failures, notifiedHookFailures);
-    if (!evaluationResult.evaluation) return undefined;
+    const { failures, block, request } = await checkPermission(state.hooks, state.enablement, {
+      cwd: ctx.cwd,
+      tool: permissionToolInputFromToolCall(
+        event,
+        ctx.cwd,
+        pi.getAllTools().find((tool) => tool.name === event.toolName)?.annotations,
+      ),
+    });
+    notifyHookFailures(ctx, failures, notifiedHookFailures);
+    if (block) return blockToolCall(event, block, pendingApprovalNotes);
+    if (!request) return;
+    const { hook, view } = request;
 
-    const { hook, input, decision } = evaluationResult.evaluation;
-
-    if (decision.decision === "block") {
+    if (!ctx.hasUI) {
       return blockToolCall(
         event,
-        formatAgentFacingBlockReason(hook.name, decision.reason),
+        formatAgentFacingNoUiReason(view.toolName, hook.name),
         pendingApprovalNotes,
       );
     }
-
-    const promptInput: PermissionPromptInput = {
-      hookName: hook.name,
-      description: hook.description,
-      toolName: input.tool.toolName,
-      toolDetail: input.tool.detail,
-      ...(decision.prompt ? { prompt: decision.prompt } : {}),
-    };
-
-    if (!ctx.hasUI) {
-      return blockToolCall(event, formatAgentFacingNoUiReason(promptInput), pendingApprovalNotes);
-    }
-
-    const prompt = formatHumanFacingPermissionPrompt(promptInput);
-    const view: PermissionPromptView = {
-      name: prompt.name,
-      header: prompt.header,
-      toolName: promptInput.toolName,
-      detail: promptInput.toolDetail,
-      ...(promptInput.prompt?.highlight !== undefined
-        ? { highlight: promptInput.prompt.highlight }
-        : {}),
-      labels: {
-        approveLabel: prompt.approveLabel,
-        rejectLabel: prompt.rejectLabel,
-      },
-    };
 
     // The pending window opens the moment the hook decides to ask and closes
     // when the approver answers, so the announcement and the attention ping

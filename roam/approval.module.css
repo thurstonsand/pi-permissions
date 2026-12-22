@@ -1,0 +1,193 @@
+.prompt {
+  --edge: 1px solid var(--semantic-color-border-secondary);
+  --blue: var(--semantic-color-text-link);
+  --soft: var(--semantic-color-background-fill-secondary);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.window {
+  position: relative;
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.window pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  font:
+    14px / 21px ui-monospace,
+    monospace;
+  outline: none;
+}
+.window mark {
+  background: var(--semantic-color-background-fill-secondary-warning);
+  color: var(--semantic-color-text-on-secondary-fill-warning);
+  outline: 1px solid var(--semantic-color-border-warning);
+  border-radius: 3px;
+}
+.window:has(small) {
+  padding-bottom: 24px;
+}
+.window small {
+  position: absolute;
+  bottom: 4px;
+  right: 10px;
+  font:
+    12px / 16px ui-monospace,
+    monospace;
+  color: var(--semantic-color-text-secondary);
+}
+.rows {
+  border: var(--edge);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.prompt button {
+  appearance: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+.legend button {
+  padding: 4px;
+  border-radius: 4px;
+}
+.prompt button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.prompt button:hover:enabled {
+  background: var(--semantic-color-background-fill-secondary-hover);
+}
+.row,
+.label,
+.editor,
+.note,
+.legend {
+  display: flex;
+  align-items: center;
+}
+.row {
+  --permission-fill: var(--semantic-color-background-fill-primary);
+  min-height: 40px;
+}
+.row + .row {
+  border-top: var(--edge);
+}
+.row[data-choice="allow"] {
+  color: var(--blue);
+}
+.row[data-choice="reject"] {
+  color: var(--semantic-color-text-negative);
+  --permission-fill: var(--semantic-color-background-fill-primary-negative);
+}
+.row[data-selected="true"] {
+  background: color-mix(in srgb, var(--permission-fill) 12%, transparent);
+}
+.row .label {
+  flex: 1;
+  gap: 9px;
+  align-self: stretch;
+  padding: 6px 12px;
+  text-align: left;
+}
+.row kbd {
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  font:
+    13px / 18px ui-monospace,
+    monospace;
+  width: 19px;
+  flex: none;
+  text-align: center;
+}
+.row .note {
+  width: 42px;
+  justify-content: center;
+  align-self: stretch;
+  color: var(--semantic-color-text-secondary);
+}
+.editor {
+  gap: 6px;
+  padding: 5px 6px 5px 0;
+  min-width: 0;
+  flex: 1;
+}
+.editor textarea {
+  resize: none;
+  field-sizing: content;
+  max-height: 6lh;
+  border: var(--edge);
+  border-radius: 6px;
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  color: var(--semantic-color-text-primary);
+  padding: 5px 8px;
+}
+.editor textarea:focus {
+  outline: 2px solid var(--blue);
+}
+.editor .send {
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+.legend {
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--semantic-color-text-secondary);
+  margin-top: 4px;
+}
+@media (width >= 48rem) {
+  .prompt:focus-within .rows {
+    outline: 2px solid var(--blue);
+  }
+  .row div.label {
+    flex: 0 1 auto;
+    max-width: 55%;
+  }
+}
+@media (width < 48rem) {
+  .row {
+    flex-wrap: wrap;
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .row .label {
+    min-height: 52px;
+  }
+  .row .note {
+    width: 52px;
+    border-left: var(--edge);
+    font-size: 22px;
+  }
+  .row .editor {
+    flex-basis: 100%;
+    padding: 0 10px 10px;
+  }
+  .editor textarea {
+    min-height: 42px;
+    padding: 9px;
+  }
+  .editor .send,
+  .editor .send:hover:enabled {
+    width: 42px;
+    height: 42px;
+    color: var(--semantic-color-text-on-primary-fill);
+    background: var(--permission-fill);
+  }
+}

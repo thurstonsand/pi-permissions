@@ -39,13 +39,19 @@ awk -v heading="## [${version}] - ${today}" \
   '{ print } $0 == "## [Unreleased]" { print ""; print heading }' CHANGELOG.md >CHANGELOG.md.next
 mv CHANGELOG.md.next CHANGELOG.md
 npm version "${version}" --no-git-tag-version >/dev/null
+node --input-type=module -e '
+  import { readFileSync, writeFileSync } from "node:fs";
+  const manifest = JSON.parse(readFileSync("plugin.json", "utf8"));
+  manifest.version = process.argv[1];
+  writeFileSync("plugin.json", JSON.stringify(manifest, null, 2) + "\n");
+' "${version}"
 node scripts/check-changelog.mjs "${version}"
 
 notes="$(mktemp)"
 trap 'rm -f "${notes}"' EXIT
 scripts/extract-release-notes.sh "${tag}" >"${notes}"
 
-git add CHANGELOG.md package.json package-lock.json
+git add CHANGELOG.md package.json package-lock.json plugin.json
 git commit --quiet -m "chore(release): ${version}"
 git tag -a "${tag}" --cleanup=verbatim -F "${notes}"
 git push --atomic origin main "${tag}"

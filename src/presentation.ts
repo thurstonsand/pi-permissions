@@ -8,7 +8,7 @@ export type ApprovalNote = {
 
 export type PendingToolResultNote =
   | ({ kind: "approval" } & ApprovalNote)
-  | { kind: "block"; reason: string }
+  | { kind: "block" | "rejection"; reason: string }
   | { kind: "nested"; toolName: string; note: PendingToolResultNote };
 
 export type PermissionPromptInput = {
@@ -102,6 +102,7 @@ export function formatAgentFacingToolResultNote(note: PendingToolResultNote): st
   switch (note.kind) {
     case "approval":
       return formatAgentFacingApprovalNote(note);
+    case "rejection":
     case "block":
       return note.reason;
     case "nested":
@@ -124,8 +125,8 @@ export function formatAgentFacingBlockReason(hookName: string, reason: string): 
 ${reason}`;
 }
 
-export function formatAgentFacingNoUiReason(input: PermissionPromptInput): string {
-  return `Blocked ${input.toolName} (${input.hookName}): user confirmation required but no UI available.`;
+export function formatAgentFacingNoUiReason(toolName: string, hookName: string): string {
+  return `Blocked ${toolName} (${hookName}): user confirmation required but no UI available.`;
 }
 
 export function formatAgentFacingRejectionReason(hookName: string, note?: string): string {

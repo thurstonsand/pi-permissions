@@ -12,7 +12,7 @@ Versions follow semantic versioning: a release with any new feature (an `Added` 
 
 1. Add entries under `## [Unreleased]` as changes land, and review them before releasing.
 2. Push `main` and wait for CI to pass.
-3. Run `mise run release X.Y.Z`. It refuses unless you are on a clean `main` that matches `origin/main` with green CI, `## [Unreleased]` has entries, and `X.Y.Z` is newer than `package.json`'s version. It then moves the entries under `## [X.Y.Z] - <today>`, writes `X.Y.Z` into `package.json` and `package-lock.json`, commits `chore(release): X.Y.Z`, tags `vX.Y.Z` with that section as the body, and pushes `main` and the tag.
+3. Run `mise run release X.Y.Z`. It refuses unless you are on a clean `main` that matches `origin/main` with green CI, `## [Unreleased]` has entries, and `X.Y.Z` is newer than `package.json`'s version. It then moves the entries under `## [X.Y.Z] - <today>`, writes `X.Y.Z` into `package.json`, `package-lock.json` and `plugin.json`, commits `chore(release): X.Y.Z`, tags `vX.Y.Z` with that section as the body, and pushes `main` and the tag.
 4. The `Release` workflow checks that the tag, `package.json`, and the newest changelog section agree, runs CI, packs the package, and publishes it to npm with the `latest` dist-tag and provenance.
 
 ## Release note extraction

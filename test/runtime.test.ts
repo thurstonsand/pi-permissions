@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { registerPermissionHooks } from "../extensions/hooks.js";
-import { getUserPermissionsDir, loadRuntimeHooks } from "../extensions/runtime.js";
 import {
   assignPermissionHookIds,
   getEnabledPermissionHooks,
@@ -12,6 +11,8 @@ import {
   type RuntimePermissionHook,
 } from "../src/enablement.js";
 import { PendingApprovalNotes } from "../src/pending-approvals.js";
+import { loadGate } from "../src/roam.js";
+import { getUserPermissionsDir, loadRuntimeHooks } from "../src/runtime.js";
 import { restorePermissionsState } from "../src/state.js";
 
 const originalUserDir = process.env.PI_PERMISSIONS_USER_DIR;
@@ -36,12 +37,12 @@ describe("project permission trust", () => {
   it("skips a project Pi trusted on its own and reports it, until /trust saves a yes", async () => {
     const { cwd, agentDir } = createProject();
 
-    const undecided = await loadRuntimeHooks(createTrustContext(cwd, true));
+    const undecided = await loadRuntimeHooks(cwd, true);
     expect(undecided.hooks).toEqual([]);
     expect(undecided.skippedUntrustedProject).toBe(true);
 
     writeFileSync(join(agentDir, "trust.json"), JSON.stringify({ [cwd]: true }));
-    const trusted = await loadRuntimeHooks(createTrustContext(cwd, true));
+    const trusted = await loadRuntimeHooks(cwd, true);
     expect(trusted.hooks.map((hook) => hook.name)).toEqual(["project check"]);
     expect(trusted.skippedUntrustedProject).toBe(false);
   });
@@ -50,7 +51,7 @@ describe("project permission trust", () => {
     const { cwd } = createProject();
     writeFileSync(join(cwd, ".pi", "settings.json"), "{}");
 
-    const loaded = await loadRuntimeHooks(createTrustContext(cwd, true));
+    const loaded = await loadRuntimeHooks(cwd, true);
     expect(loaded.hooks.map((hook) => hook.name)).toEqual(["project check"]);
   });
 
@@ -58,9 +59,61 @@ describe("project permission trust", () => {
     const { cwd, agentDir } = createProject();
     writeFileSync(join(agentDir, "trust.json"), JSON.stringify({ [cwd]: false }));
 
-    const loaded = await loadRuntimeHooks(createTrustContext(cwd, false));
+    const loaded = await loadRuntimeHooks(cwd, false);
     expect(loaded.hooks).toEqual([]);
     expect(loaded.skippedUntrustedProject).toBe(false);
+  });
+});
+
+describe("Roam tool calls", () => {
+  it("applies saved trust only on this device and checks project, user, then package", async () => {
+    const { cwd, agentDir } = createProject();
+    delete process.env.PI_PERMISSIONS_USER_DIR;
+    const pkg = join(agentDir, "package");
+    mkdirSync(join(pkg, "permissions"), { recursive: true });
+    mkdirSync(join(agentDir, "permissions"));
+    writeFileSync(join(agentDir, "settings.json"), JSON.stringify({ packages: [pkg] }));
+    writeFileSync(join(pkg, "package.json"), "{}");
+    writeFileSync(
+      join(pkg, "permissions", "block.ts"),
+      `
+      import { block } from "@thurstonsand/pi-permissions";
+      export default api => api.onToolUse({name: "package", description: "", handler: () => block("no")});`,
+    );
+    writeFileSync(
+      join(agentDir, "permissions", "ask.ts"),
+      `
+      import { matchTool, matchCommand, request } from "@thurstonsand/pi-permissions";
+      const bash = matchCommand({program: "git", subcommands: ["add"], onMatch: () => request({ approveLabel: "Stage" })});
+      export default api => api.onToolUse({name: "user", description: "Review staging", handler: ({tool}) => matchTool(tool, {bash})});`,
+    );
+    writeFileSync(
+      join(cwd, ".pi", "permissions", "check.ts"),
+      `
+      import { block } from "@thurstonsand/pi-permissions";
+      export default api => api.onToolUse({name: "project", description: "", handler: () => block("stop")});`,
+    );
+    const call = { id: "one", name: "bash", arguments: { command: "pwd && git add a" } };
+    const gate = await loadGate(cwd, true);
+    const ask = await gate(call, {});
+    expect(ask?.input).toMatchObject({
+      hookName: "user",
+      approveLabel: "Stage",
+      spans: [
+        { start: 7, end: 10 },
+        { start: 11, end: 14 },
+      ],
+    });
+    if (!ask?.id) throw new Error("Expected an approval");
+    expect(await gate(call, { [ask.id]: false })).toEqual({
+      block: "Blocked by permission hook package\n\nno",
+    });
+
+    writeFileSync(join(agentDir, "trust.json"), JSON.stringify({ [cwd]: true }));
+    const local = await loadGate(cwd, true);
+    expect(await local(call, {})).toEqual({ block: "Blocked by permission hook project\n\nstop" });
+    const remote = await loadGate(cwd, false);
+    expect((await remote(call, {}))?.input?.hookName).toBe("user");
   });
 });
 
@@ -185,10 +238,6 @@ function createProject(): { cwd: string; agentDir: string } {
   process.env.PI_PERMISSIONS_USER_DIR = join(root, "user");
   process.env.PI_CODING_AGENT_DIR = agentDir;
   return { cwd, agentDir };
-}
-
-function createTrustContext(cwd: string, projectTrusted: boolean) {
-  return { cwd, isProjectTrusted: () => projectTrusted } as never;
 }
 
 function createHook(name: string, modulePath: string) {

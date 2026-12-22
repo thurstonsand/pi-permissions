@@ -24,6 +24,23 @@ For local development from a clone:
 pi -e ./extensions/index.ts
 ```
 
+### Pi Roam
+
+Roam doesn't load Pi CLI extensions. Install the plugin once on the machine running Roam. With Roam running, from a checkout of this repo:
+
+```bash
+npm ci --ignore-scripts
+pi-roam plugin install "$PWD"
+```
+
+Roam links the folder, so keep it and its dependencies in place. For a managed install, put the checkout with dependencies under `~/.config/pi/plugins/` and run `pi-roam apply`, or list the checkout in `plugins.sources` in the device policy's `pi.json` before starting Roam.
+
+Once a published release includes the plugin and Roam supports its dependencies from npm, the intended install is `pi-roam plugin install npm:@thurstonsand/pi-permissions`. Use the folder install for now. I tested it on Roam nightly `202612211633`.
+
+The worker reads the server user's existing Pi permissions and installed Pi packages. On **This device**, it also loads project permissions and project packages for the session's working folder if Pi has a saved trust decision allowing it. Use `/trust` in the Pi CLI in that folder if needed. Start a new session after changing permissions or trust.
+
+For remote machines, only the server's user hooks and global packages apply. Hooks run on the server, so filesystem reads inside a hook still read the server's files. Roam passes its own tool names and arguments and doesn't supply CLI tool annotations. A missing working folder, module load error or thrown hook blocks the call.
+
 ## Where you can write permissions
 
 | Scope   | Location                                           | Loads when                                    |
@@ -295,13 +312,23 @@ When a hook returns `request()`, Pi pauses before running the tool.
 
 Approving runs the tool. If the approver adds a note, that note is passed back into the session as context.
 
-Rejecting blocks the tool. A rejection with a note tells the agent how to proceed; a rejection without a note aborts the current turn. Hitting `esc` also aborts the turn.
+In the TUI, rejecting blocks the tool. A rejection with a note tells the agent how to proceed; a rejection without a note aborts the current turn. Hitting `esc` also aborts the turn.
 
 `ctrl+s` approves and disables the deciding permission check for the rest of the session branch, exactly as if you had approved and then run `/permissions disable <name>`. Any note drafted on the approve choice still travels with the approval.
 
+### In Pi Roam
+
+Answer directly in the transcript or Inbox. Clicking a label sends that choice immediately. Use the speech bubble to add a note first. Both approval choices share a draft. Rejection has its own.
+
+On desktop, focus the prompt and use `↑` and `↓` to select, `Enter` to send, and `f` and `b` to page through a long call. `1` through `3` send immediately until you open a note with `Tab`, then they only select. `Shift+Tab` or `Esc` closes the note without losing the draft. On a phone, `Enter` adds a line. Tap the arrow to send the note.
+
+Reject with a note to block the call and let the agent continue with your feedback. Reject without a note, press `Esc` outside the note in the focused prompt, or decline from the Inbox to end the turn. Other calls in the same round can still finish. A hook that blocks a call automatically sends its reason back to the agent and lets it continue.
+
+Anyone with the Participant role or higher can answer. **Don’t ask again this session** approves the call and disables the deciding hook for future calls in that Roam session, including its subagents. Other open requests still need an answer. Roam doesn't have the TUI's `/permissions` command.
+
 ### In RPC hosts
 
-When Pi runs in RPC mode, for example inside T3 Code, the request arrives as a select dialog the host renders. Its title is the same header and description, followed by the tool call in a Markdown code block, and it offers three choices: approve, approve and don't ask again this session, and reject. Rejecting aborts the turn. If the host lets you type your own answer, any text other than one of the choices rejects the call and tells the agent why, without aborting the turn. Notes on approvals and highlights are TUI-only.
+When Pi runs in RPC mode, for example inside T3 Code, the request arrives as a select dialog the host renders. Its title is the same header and description, followed by the tool call in a Markdown code block, and it offers three choices: approve, approve and don't ask again this session, and reject. Rejecting aborts the turn. If the host lets you type your own answer, any text other than one of the choices rejects the call and tells the agent why, without aborting the turn. RPC doesn't support notes on approvals or highlights.
 
 The host can't be told to withdraw a dialog, so "don't ask again" leaves that check's other open requests on screen and answerable.
 

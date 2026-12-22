@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Pi Roam can run existing permission hooks. Install the plugin separately in Roam to review highlighted tool calls and reply with a note from the transcript or Inbox.
+
 ### Changed
 
 - Updated the runtime lockfile to `minimatch` 11.0.18 for permission package matching and `web-tree-sitter` 0.27.3 for Bash parsing.
