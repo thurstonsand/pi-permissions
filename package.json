@@ -1,6 +1,6 @@
 {
   "name": "@thurstonsand/pi-permissions",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "type": "module",
   "description": "Pi extension package for user, project, and package-level tool permission hooks",
   "license": "MIT",
