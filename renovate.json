@@ -73,13 +73,13 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "Keep the supported Pi floor when a release fits the devDependency ranges; test the latest release via the lockfile.",
+      "description": "Keep the supported Pi floor when a release fits the declared ranges, in package.json and the Roam workspace alike; test the latest release via the lockfile.",
       "matchPackageNames": ["@earendil-works/**"],
-      "matchDepTypes": ["devDependencies"],
+      "matchDepTypes": ["dependencies", "devDependencies"],
       "rangeStrategy": "update-lockfile"
     },
     {
-      "description": "Pinned to the version pi ships. Pi's extension loader aliases typebox to its own bundled copy, so our declaration only types what pi executes and must match it. It moves when pi moves, not on Renovate's schedule; the typebox pin test reports when that happens.",
+      "description": "Pinned to the version pi ships. Pi's extension loader aliases typebox to its own bundled copy, so our declarations must match it: package.json's types what pi executes, and roam/package.json's is the copy Pi Roam runs. It moves when pi moves, not on Renovate's schedule; the typebox pin test reports when that happens.",
       "matchManagers": ["npm"],
       "matchPackageNames": ["typebox"],
       "enabled": false

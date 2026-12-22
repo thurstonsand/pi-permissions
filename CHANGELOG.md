@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Pi Roam can install the plugin from npm with `pi-roam plugin install npm:@thurstonsand/pi-permissions`. In 0.14.0 that install loaded, then blocked every tool call because Pi's own packages were missing. `pi install npm:@thurstonsand/pi-permissions` still doesn't download them.
+
 ## [0.14.0] - 2026-12-22
 
 ### Added

@@ -57,8 +57,12 @@ run = [
     "git diff --exit-code package-lock.json",
     # A mirror, such as the work machine's Artifactory, writes its own host into every `resolved` URL it
     # serves. Those land in a public repo, and CI cannot fetch them, so only the public registry may appear.
-    """node -e 'const p=require("./package-lock.json").packages; const bad=Object.entries(p).filter(([,v])=>v.resolved&&!v.resolved.startsWith("https://registry.npmjs.org/")).map(([k,v])=>k+" "+v.resolved); if(bad.length){console.error("package-lock.json resolves outside registry.npmjs.org:\\n"+bad.join("\\n"));process.exit(1)}'""",
+    """node -e 'const p=require("./package-lock.json").packages; const bad=Object.entries(p).filter(([,v])=>v.resolved&&!v.link&&!v.resolved.startsWith("https://registry.npmjs.org/")).map(([k,v])=>k+" "+v.resolved); if(bad.length){console.error("package-lock.json resolves outside registry.npmjs.org:\\n"+bad.join("\\n"));process.exit(1)}'""",
 ]
+
+[tasks."lint:roam"]
+description = "Check the package against Pi Roam's plugin rules"
+run = "pi-roam plugin check ."
 
 [tasks."lint:actions"]
 description = "Lint GitHub Actions workflows"
@@ -70,15 +74,19 @@ run = ["biome check --write .", "hk fix --all --step arbitre"]
 
 [tasks.typecheck]
 description = "Type-check TypeScript"
-run = "tsc --noEmit"
+run = ["tsc --noEmit", "tsc -p tsconfig.roam.json"]
 
 [tasks.test]
 description = "Run tests"
 run = "vitest run"
 
+[tasks."test:roam"]
+description = "Install the packed plugin as Pi Roam does and gate real tool calls with it"
+run = "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 roam/test/*.test.ts"
+
 [tasks.check]
 description = "Run full verification"
-depends = ["lint", "typecheck", "test"]
+depends = ["lint", "typecheck", "test", "test:roam"]
 
 [tasks.release]
 description = "Release a version: date its changelog section, commit, tag, and push"

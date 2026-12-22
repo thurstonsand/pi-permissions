@@ -15,6 +15,10 @@ Versions follow semantic versioning: a release with any new feature (an `Added` 
 3. Run `mise run release X.Y.Z`. It refuses unless you are on a clean `main` that matches `origin/main` with green CI, `## [Unreleased]` has entries, and `X.Y.Z` is newer than `package.json`'s version. It then moves the entries under `## [X.Y.Z] - <today>`, writes `X.Y.Z` into `package.json`, `package-lock.json` and `plugin.json`, commits `chore(release): X.Y.Z`, tags `vX.Y.Z` with that section as the body, and pushes `main` and the tag.
 4. The `Release` workflow checks that the tag, `package.json`, and the newest changelog section agree, runs CI, packs the package, and publishes it to npm with the `latest` dist-tag and provenance.
 
+## Pi Roam
+
+The same npm package is the Pi Roam plugin. Roam installs its dependencies with `npm install --omit=dev --legacy-peer-deps`, so peers never arrive, and Roam supplies none of the Pi CLI's packages. `roam/package.json` declares them as a workspace: Roam's install includes workspaces, while npm skips them when the package is itself a dependency, as in `pi install npm:…`. An install that runs npm in a clone, as Pi's git sources do, downloads them too. `mise run test:roam` packs the package, installs it that way outside the checkout and gates real tool calls.
+
 ## Release note extraction
 
 `scripts/extract-release-notes.sh vX.Y.Z` prints the `## [X.Y.Z]` section that the release task uses as the tag body.

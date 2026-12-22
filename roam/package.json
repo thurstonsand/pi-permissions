@@ -1,0 +1,13 @@
+{
+  "name": "pi-permissions-roam",
+  "private": true,
+  "description": "What Pi supplies to the extension and Roam does not supply to the plugin. Roam installs this workspace; npm skips it when the package is a dependency.",
+  "type": "module",
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "^1.8.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-tui": "^1.8.0",
+    "typebox": "1.3.27"
+  }
+}

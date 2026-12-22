@@ -26,16 +26,15 @@ pi -e ./extensions/index.ts
 
 ### Pi Roam
 
-Roam doesn't load Pi CLI extensions. Install the plugin once on the machine running Roam. With Roam running, from a checkout of this repo:
+Roam doesn't load Pi CLI extensions. Install the plugin once on the machine running Roam. With Roam running:
 
 ```bash
-npm ci --ignore-scripts
-pi-roam plugin install "$PWD"
+pi-roam plugin install npm:@thurstonsand/pi-permissions
 ```
 
-Roam links the folder, so keep it and its dependencies in place. For a managed install, put the checkout with dependencies under `~/.config/pi/plugins/` and run `pi-roam apply`, or list the checkout in `plugins.sources` in the device policy's `pi.json` before starting Roam.
+Use 0.14.1 or later. Roam checks npm for updates daily and offers them on its Plugins page, or run `pi-roam plugin update`. To install it without the command, list `npm:@thurstonsand/pi-permissions` in `plugins.sources` in the server's `pi.json`.
 
-The folder install works with Pi Roam 1.11.0. Pi Permissions includes the Roam plugin starting in 0.14.0.
+For local development, run `npm ci` in a checkout and install the folder with `pi-roam plugin install "$PWD"`. Keep the folder in place, and run `pi-roam apply` after editing it.
 
 The worker reads the server user's existing Pi permissions and installed Pi packages. On **This device**, it also loads project permissions and project packages for the session's working folder if Pi has a saved trust decision allowing it. Use `/trust` in the Pi CLI in that folder if needed. Start a new session after changing permissions or trust.
 

@@ -25,6 +25,7 @@
     "worker.ts",
     "web.tsx",
     "roam",
+    "!roam/test",
     "examples",
     "extensions",
     "skills",
@@ -35,6 +36,9 @@
     "DEV.md",
     "AGENTS.md",
     "docs"
+  ],
+  "workspaces": [
+    "roam"
   ],
   "types": "./src/index.ts",
   "exports": {
@@ -75,6 +79,7 @@
     "@earendil-works/pi-agent-core": "^1.8.0",
     "@earendil-works/pi-ai": "^1.8.0",
     "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-roam": "^1.11.0",
     "@earendil-works/pi-tui": "^1.8.0",
     "@types/node": "^22.20.5",
     "typebox": "1.3.27",
