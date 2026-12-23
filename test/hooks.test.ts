@@ -14,6 +14,14 @@ import { type PermissionGateResult, showPermissionGate } from "../src/ui/permiss
 vi.mock("../src/ui/permission-prompt.js", () => ({ showPermissionGate: vi.fn() }));
 
 describe("don't ask again outcomes", () => {
+  it("clears the footer status when hideStatus is enabled", async () => {
+    const runtime = createRuntime({ kind: "allow", forSession: true }, { hideStatus: true });
+
+    await runtime.toolCall();
+
+    expect(runtime.statuses).toEqual([undefined]);
+  });
+
   it("approves the call and disables the deciding hook for the session branch", async () => {
     const runtime = createRuntime({ kind: "allow", forSession: true });
 
@@ -481,6 +489,7 @@ function createRuntime(
     tools?: { name: string; annotations?: object }[];
     decision?: PermissionDecision;
     decide?: (input: PermissionInput) => PermissionDecision | Promise<PermissionDecision>;
+    hideStatus?: boolean;
   } = {},
 ) {
   let overlayOpen = options.overlayOpen ?? false;
@@ -516,10 +525,9 @@ function createRuntime(
     },
   ]);
   if (!hook) throw new Error("expected runtime hook");
-
   const handlers = new Map<string, (event: unknown, ctx: unknown) => unknown>();
   const notifications: string[] = [];
-  const statuses: string[] = [];
+  const statuses: (string | undefined)[] = [];
   const workingMessages: (string | undefined)[] = [];
   const attentionEvents: [string, string][] = [];
   const tui = { hasOverlay: () => overlayOpen } as unknown as TUI;
@@ -529,7 +537,7 @@ function createRuntime(
   const turn = new AbortController();
   const selects: SelectDialog[] = [];
   const selectWaiters: ((dialog: SelectDialog) => void)[] = [];
-  const state = { hooks: [hook], enablement: {} };
+  const state = { hooks: [hook], enablement: {}, hideStatus: options.hideStatus ?? false };
   const pendingApprovalNotes = new PendingApprovalNotes();
 
   registerPermissionHooks(

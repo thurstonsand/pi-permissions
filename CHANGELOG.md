@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `permissions.hideStatus` in `~/.pi/agent/settings.json` hides the `permissions:<active>/<total>` TUI footer status while permission checks stay active. Defaults to `false`; run `/reload` after changing it.
+
 ## [0.14.1] - 2026-12-22
 
 ### Fixed

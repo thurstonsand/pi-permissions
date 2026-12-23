@@ -5,6 +5,7 @@ import type { LoadedPermissionsRuntime } from "../src/runtime.js";
 export interface PermissionsRuntimeState {
   enablement: PermissionEnablement;
   hooks: RuntimePermissionHook[];
+  hideStatus?: boolean;
 }
 
 export function notifyLoadProblems(ctx: ExtensionContext, loaded: LoadedPermissionsRuntime): void {

@@ -9,11 +9,12 @@ import type { PermissionsRuntimeState } from "./runtime.js";
 import { loadSettings } from "./shared/settings.js";
 
 export default function permissions(pi: ExtensionAPI): void {
+  const settings = loadSettings();
   const state: PermissionsRuntimeState = {
     enablement: {},
     hooks: [],
+    hideStatus: settings.hideStatus,
   };
-  const settings = loadSettings();
   const pendingApprovalNotes = new PendingApprovalNotes();
 
   pi.registerEntryRenderer(PERMISSIONS_STATE_TYPE, renderPermissionsEntry);

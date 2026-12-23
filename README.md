@@ -366,15 +366,21 @@ Commands:
 
 `/permissions enable` and `/permissions disable` apply to all permissions.
 
-You can also toggle all currently loaded permissions via `Alt+P`, customizable in `~/.pi/agent/settings.json`:
+You can also toggle all currently loaded permissions via `Alt+P`, and hide the footer
+`permissions:<active>/<total>` status without disabling checks. Both live under `permissions` in
+`~/.pi/agent/settings.json`:
 
 ```json
 {
   "permissions": {
-    "toggleShortcut": "alt+p"
+    "toggleShortcut": "alt+p",
+    "hideStatus": false
   }
 }
 ```
+
+`hideStatus` defaults to `false`; set it to `true` to keep the status out of the TUI footer while
+permission checks stay active.
 
 Run `/reload` after changing settings.
 

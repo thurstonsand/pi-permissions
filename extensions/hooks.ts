@@ -45,7 +45,7 @@ export function registerPermissionHooks(
     const loaded = await loadRuntimeHooks(ctx.cwd, ctx.isProjectTrusted());
     state.hooks = loaded.hooks;
     state.enablement = restorePermissionsState(ctx);
-    syncPermissionsStatus(ctx, state.hooks, state.enablement);
+    syncPermissionsStatus(ctx, state.hooks, state.enablement, state.hideStatus);
     notifyLoadProblems(ctx, loaded);
   }
 

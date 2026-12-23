@@ -7,6 +7,7 @@ export const DEFAULT_TOGGLE_SHORTCUT = "alt+p" as KeyId;
 
 const PERMISSIONS_FILE_SETTINGS_SCHEMA = Type.Object({
   toggleShortcut: Type.Optional(Type.String()),
+  hideStatus: Type.Optional(Type.Boolean()),
 });
 
 const ROOT_SETTINGS_SCHEMA = Type.Object({
@@ -17,6 +18,7 @@ type PermissionsFileSettings = Static<typeof PERMISSIONS_FILE_SETTINGS_SCHEMA>;
 
 export interface PermissionsSettings {
   toggleShortcut: KeyId;
+  hideStatus: boolean;
 }
 
 export function loadSettings(): PermissionsSettings {
@@ -32,6 +34,7 @@ function loadPermissionsFileSettings(): PermissionsFileSettings {
 function resolvePermissionsSettings(fileSettings: PermissionsFileSettings): PermissionsSettings {
   return {
     toggleShortcut: normalizeShortcut(fileSettings.toggleShortcut),
+    hideStatus: fileSettings.hideStatus ?? false,
   };
 }
 

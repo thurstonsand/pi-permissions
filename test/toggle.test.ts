@@ -3,6 +3,24 @@ import { applyGlobalEnablement, commitEnablement } from "../extensions/shared/to
 import { assignPermissionHookIds, setAllPermissionHooks } from "../src/enablement.js";
 
 describe("permission enablement commits", () => {
+  it("clears the footer status instead of drawing the count when hideStatus is enabled", () => {
+    const [hook] = assignPermissionHookIds([
+      {
+        name: "Git mutations",
+        description: "Protect reviewed git state",
+        source: "user",
+        permissionRoot: "/permissions",
+        modulePath: "/permissions/git.ts",
+        handler: () => undefined,
+      },
+    ]);
+    if (!hook) throw new Error("expected runtime hook");
+
+    const runtime = createRuntime("tui", hook, {}, true);
+    commitEnablement(runtime.pi, runtime.ctx, runtime.state, { [hook.id]: false });
+    expect(runtime.setStatus).toHaveBeenCalledWith("permissions", undefined);
+  });
+
   it("persists one complete snapshot only for an effective state change", () => {
     const [hook] = assignPermissionHookIds([
       {
@@ -97,18 +115,21 @@ function createRuntime(
   mode: "tui" | "rpc",
   hook: ReturnType<typeof assignPermissionHookIds>[number],
   enablement: Record<string, boolean> = {},
+  hideStatus = false,
 ) {
   const appendEntry = vi.fn();
   const notify = vi.fn();
+  const setStatus = vi.fn();
   return {
     pi: { appendEntry } as never,
     ctx: {
       mode,
       hasUI: true,
-      ui: { notify, setStatus: vi.fn(), theme: { fg: (_color: string, text: string) => text } },
+      ui: { notify, setStatus, theme: { fg: (_color: string, text: string) => text } },
     } as never,
-    state: { hooks: [hook], enablement },
+    state: { hooks: [hook], enablement, hideStatus },
     appendEntry,
     notify,
+    setStatus,
   };
 }
