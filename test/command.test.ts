@@ -1,6 +1,7 @@
 import type { ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
 import { registerPermissionsCommand } from "../extensions/command.js";
+import { DEFAULT_TOGGLE_SHORTCUT } from "../extensions/shared/settings.js";
 import { assignPermissionHookIds } from "../src/enablement.js";
 
 function createState() {
@@ -16,6 +17,7 @@ function createState() {
       },
     ]),
     enablement: {},
+    settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
   };
 }
 

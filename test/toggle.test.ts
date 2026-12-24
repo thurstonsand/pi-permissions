@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_TOGGLE_SHORTCUT } from "../extensions/shared/settings.js";
 import { applyGlobalEnablement, commitEnablement } from "../extensions/shared/toggle.js";
 import { assignPermissionHookIds, setAllPermissionHooks } from "../src/enablement.js";
 
@@ -19,7 +20,11 @@ describe("permission enablement commits", () => {
     const appendEntry = vi.fn();
     const pi = { appendEntry } as never;
     const ctx = { hasUI: false } as never;
-    const state = { hooks: [hook], enablement: {} };
+    const state = {
+      hooks: [hook],
+      enablement: {},
+      settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
+    };
 
     const changed = commitEnablement(pi, ctx, state, { [hook.id]: false });
     const unchanged = commitEnablement(pi, ctx, state, { [hook.id]: false });
@@ -107,7 +112,7 @@ function createRuntime(
       hasUI: true,
       ui: { notify, setStatus: vi.fn(), theme: { fg: (_color: string, text: string) => text } },
     } as never,
-    state: { hooks: [hook], enablement },
+    state: { hooks: [hook], enablement, settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT } },
     appendEntry,
     notify,
   };

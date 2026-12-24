@@ -1,10 +1,12 @@
 import { CONFIG_DIR_NAME, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import type { PermissionEnablement, RuntimePermissionHook } from "../src/enablement.js";
 import type { LoadedPermissionsRuntime } from "../src/runtime.js";
+import type { PermissionsSettings } from "./shared/settings.js";
 
 export interface PermissionsRuntimeState {
   enablement: PermissionEnablement;
   hooks: RuntimePermissionHook[];
+  settings: PermissionsSettings;
 }
 
 export function notifyLoadProblems(ctx: ExtensionContext, loaded: LoadedPermissionsRuntime): void {

@@ -12,12 +12,12 @@ export default function permissions(pi: ExtensionAPI): void {
   const state: PermissionsRuntimeState = {
     enablement: {},
     hooks: [],
+    settings: loadSettings(),
   };
-  const settings = loadSettings();
   const pendingApprovalNotes = new PendingApprovalNotes();
 
   pi.registerEntryRenderer(PERMISSIONS_STATE_TYPE, renderPermissionsEntry);
   registerPermissionsCommand(pi, state);
-  registerPermissionsKeybinding(pi, state, settings);
+  registerPermissionsKeybinding(pi, state);
   registerPermissionHooks(pi, state, pendingApprovalNotes);
 }

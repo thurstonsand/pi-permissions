@@ -1,6 +1,7 @@
 import type { TUI } from "@earendil-works/pi-tui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerPermissionHooks } from "../extensions/hooks.js";
+import { DEFAULT_TOGGLE_SHORTCUT } from "../extensions/shared/settings.js";
 import type { PermissionDecision } from "../src/api.js";
 import {
   assignPermissionHookIds,
@@ -529,7 +530,11 @@ function createRuntime(
   const turn = new AbortController();
   const selects: SelectDialog[] = [];
   const selectWaiters: ((dialog: SelectDialog) => void)[] = [];
-  const state = { hooks: [hook], enablement: {} };
+  const state = {
+    hooks: [hook],
+    enablement: {},
+    settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
+  };
   const pendingApprovalNotes = new PendingApprovalNotes();
 
   registerPermissionHooks(

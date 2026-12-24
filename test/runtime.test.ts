@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { registerPermissionHooks } from "../extensions/hooks.js";
+import { DEFAULT_TOGGLE_SHORTCUT } from "../extensions/shared/settings.js";
 import {
   assignPermissionHookIds,
   getEnabledPermissionHooks,
@@ -143,7 +144,7 @@ describe("runtime hook notifications", () => {
         events: { emit: () => undefined },
         getAllTools: () => [],
       } as never,
-      { hooks, enablement: {} },
+      { hooks, enablement: {}, settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT } },
       new PendingApprovalNotes(),
     );
 
