@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-24
+
 ### Added
 
 - `permissions.footerStatus` in `settings.json` controls the `permissions:<active>/<total>` count in the TUI footer. `"always"`, the default, keeps it as it was, `"auto"` shows it only while a permission is disabled, and `"hidden"` never shows it.
