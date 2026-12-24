@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PermissionsRuntimeState } from "../extensions/runtime.js";
 import { DEFAULT_TOGGLE_SHORTCUT } from "../extensions/shared/settings.js";
 import { applyGlobalEnablement, commitEnablement } from "../extensions/shared/toggle.js";
 import { assignPermissionHookIds, setAllPermissionHooks } from "../src/enablement.js";
+import type { FooterStatusVisibility } from "../src/ui/status.js";
 
 describe("permission enablement commits", () => {
   it("persists one complete snapshot only for an effective state change", () => {
@@ -20,10 +22,10 @@ describe("permission enablement commits", () => {
     const appendEntry = vi.fn();
     const pi = { appendEntry } as never;
     const ctx = { hasUI: false } as never;
-    const state = {
+    const state: PermissionsRuntimeState = {
       hooks: [hook],
       enablement: {},
-      settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
+      settings: { footerStatus: "always", toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
     };
 
     const changed = commitEnablement(pi, ctx, state, { [hook.id]: false });
@@ -89,6 +91,34 @@ describe("permission enablement commits", () => {
     expect(runtime.notify).toHaveBeenCalledWith("Permissions unchanged", "info");
     expect(runtime.appendEntry).not.toHaveBeenCalled();
   });
+
+  it.each<[FooterStatusVisibility, (string | undefined)[]]>([
+    ["always", ["permissions:1/2", "permissions:2/2"]],
+    ["auto", ["permissions:1/2", undefined]],
+    ["hidden", [undefined, undefined]],
+  ])(
+    "with footerStatus %s, syncs the footer as a hook is disabled and re-enabled",
+    (footerStatus, statuses) => {
+      const [git, env] = assignPermissionHookIds(
+        ["Git mutations", "read env file"].map((name) => ({
+          name,
+          description: name,
+          source: "user" as const,
+          permissionRoot: "/permissions",
+          modulePath: `/permissions/${name}.ts`,
+          handler: () => undefined,
+        })),
+      );
+      if (!git || !env) throw new Error("expected runtime hooks");
+
+      const runtime = createRuntime("tui", git, {}, footerStatus);
+      runtime.state.hooks.push(env);
+      commitEnablement(runtime.pi, runtime.ctx, runtime.state, { [git.id]: false });
+      commitEnablement(runtime.pi, runtime.ctx, runtime.state, { [git.id]: true });
+
+      expect(runtime.statuses).toEqual(statuses);
+    },
+  );
 });
 
 function disableAll(
@@ -102,18 +132,29 @@ function createRuntime(
   mode: "tui" | "rpc",
   hook: ReturnType<typeof assignPermissionHookIds>[number],
   enablement: Record<string, boolean> = {},
+  footerStatus: FooterStatusVisibility = "always",
 ) {
   const appendEntry = vi.fn();
+  const statuses: (string | undefined)[] = [];
   const notify = vi.fn();
   return {
     pi: { appendEntry } as never,
     ctx: {
       mode,
       hasUI: true,
-      ui: { notify, setStatus: vi.fn(), theme: { fg: (_color: string, text: string) => text } },
+      ui: {
+        notify,
+        setStatus: (_key: string, text: string | undefined) => statuses.push(text),
+        theme: { fg: (_color: string, text: string) => text },
+      },
     } as never,
-    state: { hooks: [hook], enablement, settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT } },
+    state: {
+      hooks: [hook],
+      enablement,
+      settings: { footerStatus, toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
+    },
     appendEntry,
     notify,
+    statuses,
   };
 }

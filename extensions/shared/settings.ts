@@ -1,11 +1,13 @@
 import { SettingsManager } from "@earendil-works/pi-coding-agent";
 import type { KeyId } from "@earendil-works/pi-tui";
 import { type Static, Type } from "typebox";
+import { FOOTER_STATUS_VISIBILITIES, type FooterStatusVisibility } from "../../src/ui/status.js";
 import { parseTypeBoxValue } from "./typebox.js";
 
 export const DEFAULT_TOGGLE_SHORTCUT = "alt+p" as KeyId;
 
 const PERMISSIONS_FILE_SETTINGS_SCHEMA = Type.Object({
+  footerStatus: Type.Optional(Type.Enum(FOOTER_STATUS_VISIBILITIES)),
   toggleShortcut: Type.Optional(Type.String()),
 });
 
@@ -16,6 +18,7 @@ const ROOT_SETTINGS_SCHEMA = Type.Object({
 type PermissionsFileSettings = Static<typeof PERMISSIONS_FILE_SETTINGS_SCHEMA>;
 
 export interface PermissionsSettings {
+  footerStatus: FooterStatusVisibility;
   toggleShortcut: KeyId;
 }
 
@@ -31,6 +34,7 @@ function loadPermissionsFileSettings(): PermissionsFileSettings {
 
 function resolvePermissionsSettings(fileSettings: PermissionsFileSettings): PermissionsSettings {
   return {
+    footerStatus: fileSettings.footerStatus ?? "always",
     toggleShortcut: normalizeShortcut(fileSettings.toggleShortcut),
   };
 }

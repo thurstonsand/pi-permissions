@@ -144,7 +144,11 @@ describe("runtime hook notifications", () => {
         events: { emit: () => undefined },
         getAllTools: () => [],
       } as never,
-      { hooks, enablement: {}, settings: { toggleShortcut: DEFAULT_TOGGLE_SHORTCUT } },
+      {
+        hooks,
+        enablement: {},
+        settings: { footerStatus: "always", toggleShortcut: DEFAULT_TOGGLE_SHORTCUT },
+      },
       new PendingApprovalNotes(),
     );
 

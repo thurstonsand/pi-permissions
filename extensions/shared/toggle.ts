@@ -21,7 +21,7 @@ export function commitEnablement(
 
   state.enablement = enablement;
   persistPermissionsState(pi, persistedState);
-  syncPermissionsStatus(ctx, state.hooks, state.enablement);
+  syncPermissionsStatus(ctx, state.hooks, state.enablement, state.settings.footerStatus);
   return getPermissionEnablementStatus(state.hooks, state.enablement);
 }
 
