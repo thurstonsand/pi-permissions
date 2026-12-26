@@ -2,7 +2,7 @@
   "name": "@thurstonsand/pi-permissions",
   "version": "0.15.0",
   "type": "module",
-  "description": "Pi extension package for user, project, and package-level tool permission hooks",
+  "description": "Apply Pi permission hooks to tool calls and ask for approval in the session or Inbox.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,7 +13,8 @@
     "url": "https://github.com/thurstonsand/pi-permissions/issues"
   },
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "pi-roam-plugin"
   ],
   "engines": {
     "node": ">=22.19.0"
@@ -75,7 +76,7 @@
     "web-tree-sitter": "^0.27.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@earendil-works/pi-agent-core": "^1.8.0",
     "@earendil-works/pi-ai": "^1.8.0",
     "@earendil-works/pi-coding-agent": "^1.8.0",
