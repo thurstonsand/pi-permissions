@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
 ### Changed
 
 - Find Pi Permissions on npm by searching for `keywords:pi-roam-plugin`
