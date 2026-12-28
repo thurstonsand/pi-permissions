@@ -4,8 +4,7 @@
 
 ### Changed
 
-- Advertise the permissions plugin to Pi Roam's npm plugin discovery
-- Update `minimatch` to `11.0.23` for permission package matching
+- Find Pi Permissions on npm by searching for `keywords:pi-roam-plugin`
 
 ## [0.15.0] - 2026-12-24
 
