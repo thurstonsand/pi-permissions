@@ -1,7 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
-    "includes": ["**", "!.mise/locks"]
+    "includes": ["**", "!.mise/locks", "!.amp/in"]
   },
   "formatter": {
     "enabled": true,
