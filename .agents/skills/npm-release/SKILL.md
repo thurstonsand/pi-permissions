@@ -11,8 +11,6 @@ Use this skill when preparing and publishing a new release for `pi-permissions`.
 
 - Release from `main` with `mise run release X.Y.Z`; `docs/release.md` describes what it checks and does.
 - npm publishing is tag-driven through `.github/workflows/release.yml`, which refuses a tag that disagrees with `package.json` or the newest `CHANGELOG.md` section.
-- `CHANGELOG.md` holds the human release notes: `## [Unreleased]`, then `## [x.y.z] - YYYY-MM-DD` sections, newest first. Pi shows them to users after an update.
-- The annotated tag body is the release's `CHANGELOG.md` section, which the task extracts.
 - Stable releases are `vX.Y.Z` tags.
 - Stable package tags are immutable. Never force-push a stable release tag.
 - The GitHub Action uses npm Trusted Publishing through OIDC.
@@ -20,7 +18,7 @@ Use this skill when preparing and publishing a new release for `pi-permissions`.
 
 ## 1. Inspect release state
 
-- Check the current git state before touching anything. If the working tree has unrelated changes, leave them alone. If release-relevant changes are uncommitted, ask whether they belong in the release before proceeding.
+- Check the current git state before touching anything. The release task needs a clean tree, so ask the user what to do with any uncommitted changes.
 - Inspect changes since the latest stable tag
 - Summarize:
   - user-facing features and fixes
@@ -31,9 +29,9 @@ Use this skill when preparing and publishing a new release for `pi-permissions`.
 
 Ask the user to confirm the target version unless they already specified it.
 
-## 2. Review the release notes
+## 2. Write the release notes
 
-Review the entries under `## [Unreleased]` in `CHANGELOG.md` against the changes since the latest tag, and edit them until they describe what ships. If the user edits the notes, preserve their wording. Leave the heading as `## [Unreleased]`; the release task dates it.
+Write them under `## [Unreleased]` in `CHANGELOG.md`, and leave that heading for the release task to date.
 
 If release mechanics change, update `docs/release.md`.
 
