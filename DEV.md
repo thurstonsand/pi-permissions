@@ -19,10 +19,10 @@ mise run release <x.y.z>
 
 ## Smoke test
 
-Use a separate tmux window to run Pi with the local extension entrypoint loaded directly, pointing to a tmp user dir:
+Run Pi with the local extension and the example permissions, which ask before `git commit`:
 
 ```sh
-tmux new-window -n pi-permissions 'cd "$(pwd)" && PI_PERMISSIONS_USER_DIR=/tmp/pi-permissions-user pi -e ./extensions/index.ts'
+PI_PERMISSIONS_USER_DIR="$PWD/examples" pi --approve -e ./extensions/index.ts
 ```
 
 ## Code style
