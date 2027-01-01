@@ -15,7 +15,7 @@ mise run check
 mise run release <x.y.z>
 ```
 
-`mise run check` is the full verification gate. `mise run release` dates the `## [Unreleased]` changelog entries as `x.y.z`, writes the version into `package.json`, commits, tags, and pushes; see [docs/release.md](docs/release.md).
+`mise run check` is the full verification gate.
 
 ## Smoke test
 
